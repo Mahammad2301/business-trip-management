@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="head">
+  <h1>{{ 'Ezamiyyətlər' if user.admin else 'Ezamiyyətlərim' }}</h1>
+  <a class="button" href="{{ url_for('trip_new') }}">Yeni ezamiyyət</a>
+</div>
+
+{% if trips %}
+<div class="scroll">
+<table>
+  <thead>
+    <tr><th>Təyinat</th><th>Tarix</th><th>Status</th><th class="num">İşçi</th><th class="num">Büdcə, AZN</th><th class="num">Xərc, AZN</th></tr>
+  </thead>
+  <tbody>
+    {% for id, destination, purpose, start, end, budget, status, people in trips %}
+    <tr>
+      <td><a href="{{ url_for('trip', trip_id=id) }}"><b>{{ destination }}</b></a>{% if purpose %}<br><span class="muted">{{ purpose }}</span>{% endif %}</td>
+      <td class="nowrap">{{ start|dmy }} – {{ end|dmy }}</td>
+      <td><span class="status {{ status|lower }}">{{ STATUSES[status] }}</span></td>
+      <td class="num">{{ people }}</td>
+      <td class="num">{{ budget|money }}</td>
+      <td class="num">{{ spent[id]|money }}{% if spent[id] > budget %}<br><span class="over">büdcə aşılıb</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="empty">
+  {% if user.admin %}<p>Hələ ezamiyyət yoxdur. Əvvəlcə <a href="{{ url_for('employees') }}">işçiləri dəvət edin</a>, sonra ilk ezamiyyəti yaradın.</p>{% else %}<p>Hələ ezamiyyətiniz yoxdur. <a href="{{ url_for('trip_new') }}">İlk ezamiyyətinizi yaradın</a>.</p>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

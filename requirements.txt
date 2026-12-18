@@ -1,0 +1,4 @@
+oracledb
+matplotlib
+flask
+waitress

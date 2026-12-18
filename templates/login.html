@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Giriş{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>Giriş</h1>
+  <form method="post" class="panel form">
+    <label class="wide">E-poçt
+      <input type="email" name="email" required autocomplete="username" value="{{ request.form.email }}">
+    </label>
+    <label class="wide">Parol
+      <input type="password" name="password" required autocomplete="current-password">
+    </label>
+    <div class="wide"><button>Daxil ol</button></div>
+  </form>
+  <p class="muted">Hesabınız yoxdursa, şirkətin admini sizə dəvət linki göndərməlidir.</p>
+</div>
+{% endblock %}

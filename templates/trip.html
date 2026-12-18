@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% set id, destination, purpose, start, end, budget, status = trip %}
+{% set left = budget - spent %}
+{% block title %}{{ trip[1] }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('trips') }}">← Bütün ezamiyyətlər</a></p>
+<div class="head">
+  <div>
+    <h1>{{ destination }}</h1>
+    <p class="muted">{% if purpose %}{{ purpose }}, {% endif %}{{ start|dmy }} – {{ end|dmy }}</p>
+  </div>
+  {% if user.admin %}
+  <form method="post" action="{{ url_for('trip_status', trip_id=id) }}" class="inline">
+    <label>Status
+      <select name="status">
+        {% for code, label in STATUSES.items() %}<option value="{{ code }}" {% if code == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    <button class="quiet">Dəyiş</button>
+  </form>
+  {% else %}
+  <p><span class="status {{ status|lower }}">{{ STATUSES[status] }}</span></p>
+  {% endif %}
+</div>
+
+<section class="panel">
+  <dl class="sums">
+    <div><dt>Büdcə</dt><dd>{{ budget|money }} AZN</dd></div>
+    <div><dt>Xərc</dt><dd>{{ spent|money }} AZN</dd></div>
+    <div><dt>{{ 'Qalıq' if left >= 0 else 'Büdcə aşılıb' }}</dt><dd {% if left < 0 %}class="over"{% endif %}>{{ left|abs|money }} AZN</dd></div>
+  </dl>
+</section>
+
+<div class="cols">
+  <section class="panel">
+    <h2>İşçilər</h2>
+    {% if members %}
+    <ul class="list">
+      {% for m in members %}<li>{{ m[1] }}{% if m[2] %} <span class="muted">{{ m[2] }}</span>{% endif %}</li>{% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">Hələ heç kim təyin olunmayıb.</p>
+    {% endif %}
+    {% if others and status not in ('COMPLETED', 'CANCELLED') %}
+    <form method="post" action="{{ url_for('trip_assign', trip_id=id) }}" class="inline">
+      <label>İşçi əlavə et
+        <select name="employee_id" required>
+          <option value="">Seçin</option>
+          {% for e in others %}<option value="{{ e[0] }}">{{ e[1] }}</option>{% endfor %}
+        </select>
+      </label>
+      <button class="quiet">Təyin et</button>
+    </form>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <h2>Yeni xərc</h2>
+    {% if status == 'CANCELLED' %}
+    <p class="muted">Ləğv edilmiş ezamiyyətə xərc yazılmır.</p>
+    {% elif not members %}
+    <p class="muted">Xərc yazmaq üçün əvvəl ezamiyyətə işçi təyin edin.</p>
+    {% else %}
+    <form method="post" action="{{ url_for('expense_add', trip_id=id) }}" class="form">
+      {% if user.admin %}
+      <label>İşçi
+        <select name="employee_id" required>
+          {% for m in payers %}<option value="{{ m[0] }}" {% if request.form.employee_id == m[0]|string %}selected{% endif %}>{{ m[1] }}</option>{% endfor %}
+        </select>
+      </label>
+      {% endif %}
+      <label>Kateqoriya
+        <select name="category">
+          {% for code, label in CATEGORIES.items() %}<option value="{{ code }}" {% if request.form.category == code %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Məbləğ, AZN
+        <input type="number" name="amount" required min="0.01" max="99999999" step="0.01" value="{{ request.form.amount }}">
+      </label>
+      <label>Tarix
+        <input type="date" name="expense_date" required min="{{ start.strftime('%Y-%m-%d') }}" max="{{ end.strftime('%Y-%m-%d') }}" value="{{ request.form.expense_date or start.strftime('%Y-%m-%d') }}">
+      </label>
+      <label class="wide">Qeyd
+        <input name="note" maxlength="200" placeholder="Aviabilet" value="{{ request.form.note }}">
+      </label>
+      <div class="wide"><button>Xərci əlavə et</button></div>
+    </form>
+    {% endif %}
+  </section>
+</div>
+
+<h2>Xərclər</h2>
+{% if expenses %}
+<div class="scroll">
+<table>
+  <thead><tr><th>Tarix</th><th>İşçi</th><th>Kateqoriya</th><th>Qeyd</th><th class="num">Məbləğ, AZN</th><th></th></tr></thead>
+  <tbody>
+    {% for x in expenses %}
+    <tr>
+      <td class="nowrap">{{ x[4]|dmy }}</td><td>{{ x[1] }}</td><td>{{ CATEGORIES[x[2]] }}</td><td>{{ x[5] or '' }}</td>
+      <td class="num">{{ x[3]|money }}</td>
+      <td class="num">{% if user.admin or x[6] == user.id %}<form method="post" action="{{ url_for('expense_delete', trip_id=id, expense_id=x[0]) }}" onsubmit="return confirm('Bu xərc silinsin?')"><button class="link" aria-label="{{ CATEGORIES[x[2]] }}, {{ x[3]|money }} AZN xərcini sil">Sil</button></form>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="empty"><p>Bu ezamiyyətdə hələ xərc yoxdur.</p></div>
+{% endif %}
+
+{% if user.admin %}
+<form method="post" action="{{ url_for('trip_delete', trip_id=id) }}" class="danger" onsubmit="return confirm('Ezamiyyət və onun bütün xərcləri silinsin?')">
+  <button class="link">Ezamiyyəti sil</button>
+</form>
+{% endif %}
+{% endblock %}

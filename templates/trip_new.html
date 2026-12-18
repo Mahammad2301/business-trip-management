@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Yeni ezamiyyət{% endblock %}
+{% block content %}
+<h1>Yeni ezamiyyət</h1>
+<form method="post" class="panel form">
+  <label class="wide">Təyinat yeri
+    <input name="destination" required maxlength="100" placeholder="İstanbul" value="{{ request.form.destination }}">
+  </label>
+  <label class="wide">Məqsəd
+    <input name="purpose" maxlength="200" placeholder="Tədarükçi ilə görüş" value="{{ request.form.purpose }}">
+  </label>
+  <label>Başlanğıc tarixi
+    <input type="date" name="start_date" required value="{{ request.form.start_date }}">
+  </label>
+  <label>Bitmə tarixi
+    <input type="date" name="end_date" required value="{{ request.form.end_date }}">
+  </label>
+  <label>Büdcə, AZN
+    <input type="number" name="budget" required min="0" max="99999999" step="0.01" placeholder="1500" value="{{ request.form.budget }}">
+  </label>
+  {% if user.admin %}
+  <fieldset class="wide">
+    <legend>Kim gedir?</legend>
+    {% for id, name, job, department, email in employees %}
+    <label class="check"><input type="checkbox" name="employees" value="{{ id }}" {% if id in chosen %}checked{% endif %}> {{ name }}{% if job %} <span class="muted">{{ job }}</span>{% endif %}</label>
+    {% else %}
+    <p class="muted">Siyahı boşdur. <a href="{{ url_for('employees') }}">İşçi əlavə edin</a> və ya sonra təyin edin.</p>
+    {% endfor %}
+  </fieldset>
+  {% endif %}
+  <div class="wide actions">
+    <button>Ezamiyyəti yarat</button>
+    <a href="{{ url_for('trips') }}">Geri</a>
+  </div>
+</form>
+{% endblock %}

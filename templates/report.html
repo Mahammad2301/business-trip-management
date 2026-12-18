@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Hesabat{% endblock %}
+{% block content %}
+<h1>Hesabat</h1>
+
+<h2>Büdcə və faktiki xərc</h2>
+{% if budgets %}
+<div class="scroll">
+<table>
+  <thead><tr><th>Təyinat</th><th class="num">Büdcə, AZN</th><th class="num">Xərc, AZN</th><th class="num">Qalıq, AZN</th><th class="bar-col">Büdcənin istifadəsi</th></tr></thead>
+  <tbody>
+    {% for id, destination, budget, spent in budgets %}
+    {% set percent = (spent / budget * 100)|round|int if budget else (100 if spent else 0) %}
+    <tr>
+      <td><a href="{{ url_for('trip', trip_id=id) }}"><b>{{ destination }}</b></a></td>
+      <td class="num">{{ budget|money }}</td><td class="num">{{ spent|money }}</td><td class="num">{{ (budget - spent)|money }}</td>
+      <td><div class="bar {% if spent > budget %}full{% endif %}"><span style="width:{{ [percent, 100]|min }}%"></span></div>
+        {% if spent > budget %}<span class="over">{% if budget %}{{ percent }}%, {% endif %}büdcə aşılıb</span>{% else %}<span class="muted">{{ percent }}%</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="empty"><p>Hesabat üçün hələ ezamiyyət yoxdur.</p></div>
+{% endif %}
+
+<div class="cols">
+  <section>
+    <h2>Kateqoriyalar üzrə xərc</h2>
+    {% if categories %}
+    {% set top = categories[0][1] %}
+    <table>
+      <thead><tr><th>Kateqoriya</th><th class="bar-col">Müqayisə</th><th class="num">AZN</th></tr></thead>
+      <tbody>
+        {% for code, total in categories %}
+        <tr><td>{{ CATEGORIES[code] }}</td><td><div class="bar"><span style="width:{{ (total / top * 100)|round(1) }}%"></span></div></td><td class="num">{{ total|money }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty"><p>Hələ xərc yoxdur.</p></div>
+    {% endif %}
+  </section>
+  <section>
+    <h2>İşçilər üzrə</h2>
+    {% if people %}
+    <table>
+      <thead><tr><th>İşçi</th><th class="num">Ezamiyyət</th><th class="num">Xərc, AZN</th></tr></thead>
+      <tbody>
+        {% for id, name, count, total in people %}
+        <tr><td>{{ name }}</td><td class="num">{{ count }}</td><td class="num">{{ total|money }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty"><p>Hələ işçi yoxdur.</p></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

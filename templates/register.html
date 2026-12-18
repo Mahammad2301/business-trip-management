@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Qeydiyyat{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>İşçi qeydiyyatı</h1>
+  <p>Bir dəfə qeydiyyatdan keçin, sonra ezamiyyətlərinizi və xərclərinizi özünüz yazın.</p>
+  <form method="post" class="panel form">
+    <label class="wide">Ad və soyad
+      <input name="full_name" required maxlength="100" autocomplete="name" value="{{ request.form.full_name }}">
+    </label>
+    <label>Vəzifə
+      <input name="job_title" maxlength="100" value="{{ request.form.job_title }}">
+    </label>
+    <label>Şöbə
+      <input name="department" maxlength="100" value="{{ request.form.department }}">
+    </label>
+    <label class="wide">E-poçt
+      <input type="email" name="email" required maxlength="100" autocomplete="username" value="{{ request.form.email }}">
+    </label>
+    <label class="wide">Yeni parol, ən azı 8 simvol
+      <input type="password" name="password" required minlength="8" autocomplete="new-password">
+    </label>
+    <div class="wide"><button>Qeydiyyatdan keç</button></div>
+  </form>
+  <p>Hesabınız var? <a href="{{ url_for('login') }}">Daxil olun</a></p>
+</div>
+{% endblock %}
